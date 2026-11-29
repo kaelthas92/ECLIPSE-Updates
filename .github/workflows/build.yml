@@ -1,0 +1,24 @@
+name: Compilar ECLIPSE Windows
+on:
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Baixar jogo V1.27
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/kaelthas92/ECLIPSE-Updates/releases/download/v1.27/ECLIPSE_Update.zip' -OutFile game.zip
+          Expand-Archive game.zip -DestinationPath game -Force
+      - run: npm install
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECLIPSE-Windows
+          path: dist/ECLIPSE_Setup.exe
